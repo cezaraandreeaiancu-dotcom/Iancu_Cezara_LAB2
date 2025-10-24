@@ -17,6 +17,7 @@ namespace Iancu_Cezara_LAB2.Data
         public DbSet<Iancu_Cezara_LAB2.Models.Book> Book { get; set; } = default!;
         public DbSet<Iancu_Cezara_LAB2.Models.Publisher> Publisher { get; set; } = default!;
         public DbSet<Iancu_Cezara_LAB2.Models.Author> Author { get; set; } = default!;
+        public DbSet<Iancu_Cezara_LAB2.Models.Category> Category { get; set; } = default!;
         
 
     }

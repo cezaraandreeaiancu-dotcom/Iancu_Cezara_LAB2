@@ -10,7 +10,7 @@ using Iancu_Cezara_LAB2.Models;
 
 namespace Iancu_Cezara_LAB2.Pages.Books
 {
-    public class CreateModel : PageModel
+    public class CreateModel : BookCategoriesPageModel
     {
         private readonly Iancu_Cezara_LAB2.Data.Iancu_Cezara_LAB2Context _context;
 
@@ -23,33 +23,47 @@ namespace Iancu_Cezara_LAB2.Pages.Books
         {
             ViewData["PublisherID"] = new SelectList(_context.Set<Publisher>(), "ID", "PublisherName");
             ViewData["AuthorID"] = new SelectList(
-     _context.Set<Author>().Select(a => new
-     {
-         a.ID,
-         Author = a.FirstName + " " + a.LastName
-     }),
-     "ID",
-     "Author"
-     );
-   
+                _context.Set<Author>().Select(a => new
+                {
+                    a.ID,
+                    Author = a.FirstName + " " + a.LastName
+                }),
+                "ID",
+                "Author"
+                );
+            var book = new Book();
+            book.BookCategories = new List<BookCategory>();
+
+            PopulateAssignedCategoryData(_context, book);
+
             return Page();
         }
 
         [BindProperty]
-        public Book Book { get; set; } = default!;
+        public Book Book { get; set; }
 
-        // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
+        public async Task<IActionResult> OnPostAsync(string[] selectedCategories)
         {
-            if (!ModelState.IsValid)
+            var newBook = new Book();
+            if (selectedCategories != null)
             {
-                return Page();
+                newBook.BookCategories = new List<BookCategory>();
+                foreach (var cat in selectedCategories)
+                {
+                    var catToAdd = new BookCategory
+                    {
+                        CategoryID = int.Parse(cat)
+                    };
+                    newBook.BookCategories.Add(catToAdd);
+                }
             }
 
+            Book.BookCategories = newBook.BookCategories;
             _context.Book.Add(Book);
             await _context.SaveChangesAsync();
-
             return RedirectToPage("./Index");
         }
+
+        // For more information, see https://aka.ms/RazorPagesCRUD.
     }
 }
