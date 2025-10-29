@@ -10,5 +10,16 @@ namespace Iancu_Cezara_LAB2.Models
 
         [Required, StringLength(100)]
         public string LastName { get; set; }
+
+        [Display(Name = "Full Name")] 
+        public string FullName
+        {
+            get 
+            {
+                return FirstName + " " + LastName;
+            }
+        }
+        public ICollection<Book>? Books { get; set; }
     }
 }
+
