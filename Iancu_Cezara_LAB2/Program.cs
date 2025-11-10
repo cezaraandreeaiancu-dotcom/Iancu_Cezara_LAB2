@@ -1,12 +1,33 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Iancu_Cezara_LAB2.Data;
+using Microsoft.AspNetCore.Identity;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+// contextul principal
 builder.Services.AddDbContext<Iancu_Cezara_LAB2Context>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Iancu_Cezara_LAB2Context") ?? throw new InvalidOperationException("Connection string 'Iancu_Cezara_LAB2Context' not found.")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("Iancu_Cezara_LAB2Context")
+        ?? throw new InvalidOperationException("Connection string 'Iancu_Cezara_LAB2Context' not found.")
+    )
+);
+
+// contextul pentru Identity
+builder.Services.AddDbContext<LibraryIdentityContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("Iancu_Cezara_LAB2Context")
+        ?? throw new InvalidOperationException("Connection string 'Iancu_Cezara_LAB2Context' not found.")
+    )
+);
+
+// Identity
+builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+        options.SignIn.RequireConfirmedAccount = true)
+    .AddEntityFrameworkStores<LibraryIdentityContext>();
 
 var app = builder.Build();
 
@@ -14,7 +35,6 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -23,6 +43,8 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// pentru autentificare și autorizare
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorPages();
